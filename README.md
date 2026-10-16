@@ -25,9 +25,12 @@ _page de projets_clic :
          sur desktop, l'affichage automatique des premières images peut ne pas toujours apparaitre, sur mobile aussi mais uniquement si on s'est promené rapidement dans les sections, sinon sur mobile le mouvement des elements inactifs n'est pas toujuors fonctionnel
          sur desktop, si on interagis avec les éléments d'une section, les deux prochains sections visitées n'auront pas d'image affichées automatiquement, si on n'intéragis pas avec ces deux sections, la troisième aura une image
 
-_adapter à tous navigateurs (controles natifs safari/mozilla)
-
-_optimiser tout pour eco de ressources (voir doc .txt)
-
 _peut être les déplacements des images dans les sections projet c'est trop?? (conserver le changement d'état actif-inactif, la limite de 4 img, le drag&drop, la zone d'apparition différencier de la zone de déplacement, juste enlever le déplacement automatique) permettrait de limiter les bugs et fluidifier
 -> images crées mais n'apparaissent pas
+
+
+_pour le menu : pas de double clic en mobile (qui simule le hover) -> donne l'impression d'un bug
+
+_revoir les dispositions des éléments du menu ? : que index et projets s'alternent peut être confus -> descendre FR/EN à la place de la mention, mettre bio tout à droite -> index et projets ont ainsi leur propre espace
+
+

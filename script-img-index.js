@@ -4,13 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Configuration des images avec lazy-loading
   // Utiliser APP_CONFIG pour tous les chemins
 const imageConfig = [
-  {
-    lowRes: APP_CONFIG.img('asset/img/low-line/hack_1.png'),
-    highRes: APP_CONFIG.img('asset/img/high/hack_1.jpg'),
-    link: 'projets_clic.html#projet-Affiches-Animees',
-    titleMobile:'Affiches piratées',
-    titleDesktop:'Affiches piratées'
-  },
+
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/amasha_6.png'),
     highRes: APP_CONFIG.img('asset/img/high/amasha_6.jpg'),
@@ -26,13 +20,6 @@ const imageConfig = [
     titleDesktop:'Brique Bloc'
   },
   {
-    lowRes: APP_CONFIG.img('asset/img/low-line/catalogue-bouees_2.png'),
-    highRes: APP_CONFIG.img('asset/img/high/catalogue-bouees_2.jpg'),
-    link: 'projets_clic.html#projet-Catalogue-bouees',
-    titleMobile:'Bouées',
-    titleDesktop:'Catalogue de bouées'
-  },
-  {
     lowRes: APP_CONFIG.img('asset/img/low-line/cimes_1.png'),
     highRes: APP_CONFIG.img('asset/img/high/cimes_1.jpg'),
     link: 'projets_clic.html#projet-Cimes',
@@ -45,13 +32,6 @@ const imageConfig = [
     link: 'projets_clic.html#projet-HAL9000',
     titleMobile:'HAL9000/ES',
     titleDesktop:'HAL9000/ES'
-  },
-  {
-    lowRes: APP_CONFIG.img('asset/img/low-line/just-click_2.png'),
-    highRes: APP_CONFIG.img('asset/img/high/just-click_2.jpg'),
-    link: 'projets_clic.html#projet-Just-Click',
-    titleMobile:'just-click',
-    titleDesktop:'you-just-have-to-click'
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/kaleidoscope_1.png'),
