@@ -69,6 +69,13 @@ const imageConfig = [
     titleDesktop:'Phytomorphose'
   },
   {
+    lowRes: APP_CONFIG.img('asset/img/low-line/recettes_4.png'),
+    highRes: APP_CONFIG.img('asset/img/high/recettes_4.jpg'),
+    link: 'projets_clic.html#projet-Recettes-inratables',
+    titleMobile:'Mes Recettes inratables',
+    titleDesktop:'Mes Recettes inratables'
+  },
+  {
     lowRes: APP_CONFIG.img('asset/img/low-line/tissage_1.png'),
     highRes: APP_CONFIG.img('asset/img/high/tissage_1.jpg'),
     link: 'projets_clic.html#projet-Entre-et-tenir-pt1',

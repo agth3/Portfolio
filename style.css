@@ -541,9 +541,9 @@ html {
  .case11{ grid-column: 3/4; grid-row: 3/4; /* background-color: #bbc40e; */}
  .case12{ grid-column: 4/5; grid-row: 3/4; /* background-color: #cba81c; */}
 
- .case1:hover {
+ /* .case1:hover {
   cursor:default;
- }
+ } */
 
  .titre-proj-mosaique {
   display: block;
