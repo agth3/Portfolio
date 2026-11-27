@@ -10,84 +10,96 @@ const imageConfig = [
     highRes: APP_CONFIG.img('asset/img/high/amasha_6.jpg'),
     link: 'projets_clic.html#projet-Stone-of-Amasha',
     titleMobile:'Amasha',
-    titleDesktop:'The Stone of Amasha'
+    titleDesktop:'The Stone of Amasha',
+    weight: 1
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/brique-bloc_5.png'),
     highRes: APP_CONFIG.img('asset/img/high/brique-bloc_5.jpg'),
     link: 'projets_clic.html#projet-Brique-Bloc',
     titleMobile:'Brique Bloc',
-    titleDesktop:'Brique Bloc'
+    titleDesktop:'Brique Bloc',
+    weight: 1
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/cimes_1.png'),
     highRes: APP_CONFIG.img('asset/img/high/cimes_1.jpg'),
     link: 'projets_clic.html#projet-Cimes',
     titleMobile:'Les Cimes',
-    titleDesktop:'Les Cimes'
+    titleDesktop:'Les Cimes',
+    weight: 3 
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/couv-HAL9000.png'),
     highRes: APP_CONFIG.img('asset/img/high/couv-HAL9000.jpg'),
     link: 'projets_clic.html#projet-HAL9000',
     titleMobile:'HAL9000/ES',
-    titleDesktop:'HAL9000/ES'
+    titleDesktop:'HAL9000/ES',
+    weight: 2
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/kaleidoscope_1.png'),
     highRes: APP_CONFIG.img('asset/img/high/kaleidoscope_1.jpg'),
     link: 'projets_clic.html#projet-Kaleidoscope',
     titleMobile:'Kaléidoscope musical',
-    titleDesktop:'Kaléidoscope musical'
+    titleDesktop:'Kaléidoscope musical',
+    weight: 1
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/memoire_5.png'),
     highRes: APP_CONFIG.img('asset/img/high/memoire_5.jpg'),
     link: 'projets_clic.html#projet-Memoire',
     titleMobile:'Conversations souterraines',
-    titleDesktop:'Conversations souterraines'
+    titleDesktop:'Conversations souterraines',
+    weight: 3 
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/offkey_3.png'),
     highRes: APP_CONFIG.img('asset/img/high/offkey_3.jpg'),
     link: 'projets_clic.html#projet-OffKey',
     titleMobile:'OffKey',
-    titleDesktop:'OffKey'
+    titleDesktop:'OffKey',
+    weight: 2
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/oursins_1.png'),
     highRes: APP_CONFIG.img('asset/img/high/oursins_1.jpg'),
     link: 'projets_clic.html#projet-Oursins',
     titleMobile:'Les Oursins',
-    titleDesktop:'Les Oursins'
+    titleDesktop:'Les Oursins',
+    weight: 3 
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/phytom_6.png'),
     highRes: APP_CONFIG.img('asset/img/high/phytom_6.jpg'),
     link: 'projets_clic.html#projet-Phytomorphose',
     titleMobile:'Phytomorphose',
-    titleDesktop:'Phytomorphose'
+    titleDesktop:'Phytomorphose',
+    weight: 1
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/recettes_4.png'),
     highRes: APP_CONFIG.img('asset/img/high/recettes_4.jpg'),
     link: 'projets_clic.html#projet-Recettes-inratables',
     titleMobile:'Mes Recettes inratables',
-    titleDesktop:'Mes Recettes inratables'
+    titleDesktop:'Mes Recettes inratables',
+    weight: 2
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/tissage_1.png'),
     highRes: APP_CONFIG.img('asset/img/high/tissage_1.jpg'),
     link: 'projets_clic.html#projet-Entre-et-tenir-pt1',
     titleMobile:'Entre et tenir',
-    titleDesktop:'Entre et tenir'
+    titleDesktop:'Entre et tenir',
+    weight: 3 
   },
   {
     lowRes: APP_CONFIG.img('asset/img/low-line/vitrine_7.png'),
     highRes: APP_CONFIG.img('asset/img/high/vitrine_7.jpg'),
     link: 'projets_clic.html#projet-Vitrine',
     titleMobile:'La Vitrine',
-    titleDesktop:'La Vitrine'
+    titleDesktop:'La Vitrine',
+    weight: 2
   }
 ];
 
@@ -124,6 +136,8 @@ const imageConfig = [
   [1.25, 2, 2.75, 2.75,] :      // Vitesses mobile (que trois vitesse en réalité car trois images max)
   [1.5, 2.25, 3, 3.75];       // Vitesses desktop  [2.25, 2.75, 3.25, 3.75]
   //[1.5, 2.25, 3, 3.75] :      // Vitesses d'origine
+  
+  let lastRemoved = null; // dernière image sortie de l'écran
 
   const speedPool = [...fixedSpeeds];
   const imageSpeeds = new Map();
@@ -427,7 +441,27 @@ function cleanupImageCache() {
         }
       }
 
-  function createFloatingImage(forcedIndex = null) {
+        // Tirage aléatoire pondéré parmi une liste d'indices
+  // weight absent = 1 ; weight 0 = jamais tirée (sauf si c'est la seule option)
+  function pickWeightedIndex(indexes) {
+    const weights = indexes.map(i => Math.max(0, imageConfig[i].weight ?? 1));
+    const total = weights.reduce((sum, w) => sum + w, 0);
+
+    // Si tous les poids sont nuls, on retombe sur un tirage uniforme
+    if (total <= 0) {
+      return indexes[Math.floor(Math.random() * indexes.length)];
+    }
+
+    let r = Math.random() * total;
+    for (let k = 0; k < indexes.length; k++) {
+      r -= weights[k];
+      if (r < 0) return indexes[k];
+    }
+    return indexes[indexes.length - 1]; // sécurité (arrondis flottants)
+  }
+
+
+      function createFloatingImage(forcedIndex = null) {
     let index;
 
     if (forcedIndex !== null) {
@@ -435,383 +469,307 @@ function cleanupImageCache() {
     } else {
       const availableIndexes = imageConfig.map((_, i) => i).filter(i => !visibleImages.has(i));
       if (availableIndexes.length === 0 || speedPool.length === 0) return null;
-      index = availableIndexes[Math.floor(Math.random() * availableIndexes.length)];
+
+      // Exclure uniquement l'image qui vient de sortir (si d'autres choix existent)
+      let candidates = availableIndexes.filter(i => i !== lastRemoved);
+      if (candidates.length === 0) candidates = availableIndexes;
+
+      // Tirage pondéré selon imageConfig[i].weight
+      index = pickWeightedIndex(candidates);
     }
 
     if (speedPool.length === 0) return null;
+
+    // Stats de contrôle (optionnel, à retirer en production)
+    // window.__stats = window.__stats || {};
+    // window.__stats[index] = (window.__stats[index] || 0) + 1;
 
     const speedMultiplier = speedPool.shift();
     imageSpeeds.set(index, speedMultiplier);
     visibleImages.add(index);
 
     const img = document.createElement('img');
-    img.src = imageConfig[index].lowRes; // Chargement initial avec image basse résolution
+    img.src = imageConfig[index].lowRes;
     img.classList.add('floating-image');
     img.dataset.paused = 'false';
     img.dataset.mode = 'towardsCenter';
-    img.loading = 'lazy'; // Lazy loading natif
+    img.loading = 'lazy';
 
     const { x, y, angle, edge } = getRandomEdgePosition();
     img.style.left = `${x}px`;
     img.style.top = `${y}px`;
 
-    const individualSpeed = baseSpeed * speedMultiplier;
-
     img.floatingData = {
       angle, startX: x, startY: y, edge,
-      speed: individualSpeed, hasChangedDirection: false,
+      speed: baseSpeed * speedMultiplier,
+      hasChangedDirection: false,
       angleChangeTimer: 0, targetAngle: angle,
       transitionProgress: 1, isDragging: false,
       index, originalSrc: imageConfig[index].lowRes,
       isHighRes: false, clickCount: 0, clickTimer: null,
       lowResTimer: null, wasDragged: false,
-      // Propriétés tactiles conditionnelles
       ...(shouldUseTouchMode && {
         state: 'normal',
         focusTimer: null,
-        tapCount: 0  // NOUVEAU FLAG
+        tapCount: 0
       })
     };
 
-
-    // Vider le cache de cette image spécifique pour forcer le recalcul
-    if (preloadedImages.has(index)) {
-      preloadedImages.delete(index);
-    }
+    // Forcer le rechargement HD pour cette image
+    preloadedImages.delete(index);
 
     // Dimensionnement avec contraintes vw/vh et préservation du ratio
     const dimensionImg = new Image();
     dimensionImg.onload = () => {
       if (img.parentNode && img.floatingData && img.floatingData.index === index) {
-        const originalWidth = dimensionImg.naturalWidth;
-        const originalHeight = dimensionImg.naturalHeight;
-        
-        // Contraintes en vw/vh
-        const maxWidthVw = isMobile ? 50 : 30;
-        const maxHeightVh = isMobile ? 50 : 40;
-        const maxWidth = (maxWidthVw * window.innerWidth) / 100;
-        const maxHeight = (maxHeightVh * window.innerHeight) / 100;
-        
-        // Calculer les dimensions finales en préservant le ratio
-        let finalWidth = originalWidth;
-        let finalHeight = originalHeight;
-        
+        let finalWidth = dimensionImg.naturalWidth;
+        let finalHeight = dimensionImg.naturalHeight;
+
+        const maxWidth = ((isMobile ? 50 : 30) * window.innerWidth) / 100;
+        const maxHeight = ((isMobile ? 50 : 40) * window.innerHeight) / 100;
+
         if (finalWidth > maxWidth || finalHeight > maxHeight) {
-          const widthRatio = maxWidth / finalWidth;
-          const heightRatio = maxHeight / finalHeight;
-          const ratio = Math.min(widthRatio, heightRatio);
-          
+          const ratio = Math.min(maxWidth / finalWidth, maxHeight / finalHeight);
           finalWidth = Math.round(finalWidth * ratio);
           finalHeight = Math.round(finalHeight * ratio);
         }
-        
+
         img.style.width = finalWidth + 'px';
         img.style.height = finalHeight + 'px';
         img.style.objectFit = 'cover';
-        
-        // IMPORTANT: Précharger APRÈS le dimensionnement pour s'assurer que l'image HD est disponible
-        preloadHighResImage(index).then(() => {
-          console.log(`HD image ready for mobile interaction - image ${index}`);
-        });
+
+        // Précharger l'image HD une fois l'image dimensionnée
+        preloadHighResImage(index).catch(() => {});
       }
     };
     dimensionImg.src = imageConfig[index].highRes;
 
-// SUPPRIMER la ligne : setTimeout(() => preloadHighResImage(index), 200);
+    // ---------- Interactions ----------
+    if (shouldUseTouchMode) {
+      let touchStartTime = 0;
+      let touchStartPos = { x: 0, y: 0 };
+      let hasMoved = false;
 
-      // Préchargement séparé
-      setTimeout(() => preloadHighResImage(index), 200);
+      img.addEventListener('touchstart', e => {
+        touchStartTime = Date.now();
+        hasMoved = false;
+        if (e.touches && e.touches[0]) {
+          touchStartPos.x = e.touches[0].clientX;
+          touchStartPos.y = e.touches[0].clientY;
+        }
+      });
 
-      // État de l'image pour le mode tactile
-      if (isTouch) {
-        img.floatingData.state = 'normal';
-        img.floatingData.focusTimer = null;
-      }
+      img.addEventListener('touchmove', e => {
+        if (e.touches && e.touches[0]) {
+          const moveDistance =
+            Math.abs(e.touches[0].clientX - touchStartPos.x) +
+            Math.abs(e.touches[0].clientY - touchStartPos.y);
+          if (moveDistance > 10) hasMoved = true;
+        }
+      });
 
-    // Gestion du hover pour switch vers HD avec délai anti-flickering
-      // État de l'image pour le mode tactile
-      if (isTouch) {
-        img.floatingData.state = 'normal'; // normal, focused
-        img.floatingData.focusTimer = null;
-      }
+      img.addEventListener('touchend', e => {
+        const touchDuration = Date.now() - touchStartTime;
+        const d = img.floatingData;
 
-      // Interactions pour appareils tactiles
-      if (shouldUseTouchMode) {
-        // console.log('Using TOUCH MODE for image', index);
-        let touchStartTime = 0;
-        let touchStartPos = { x: 0, y: 0 };
-        let hasMoved = false;
-        
-        img.addEventListener('touchstart', e => {
-          touchStartTime = Date.now();
-          hasMoved = false;
-          if (e.touches && e.touches[0]) {
-            touchStartPos.x = e.touches[0].clientX;
-            touchStartPos.y = e.touches[0].clientY;
-          }
-        });
-        
-        img.addEventListener('touchmove', e => {
-          if (e.touches && e.touches[0]) {
-            const moveDistance = Math.abs(e.touches[0].clientX - touchStartPos.x) + 
-                                Math.abs(e.touches[0].clientY - touchStartPos.y);
-            if (moveDistance > 10) { // Si mouvement > 10px
-              hasMoved = true;
-            }
-          }
-        });
-        
-        img.addEventListener('touchend', e => {
-          console.log('=== TOUCHEND EVENT ===');
-          const touchDuration = Date.now() - touchStartTime;
-          const d = img.floatingData;
-          
-          // Si c'était un drag (mouvement détecté OU wasDragged), on ignore pour la navigation
-          if (hasMoved || d.wasDragged) {
-            console.log('Drag detected, not triggering navigation');
-            d.wasDragged = false;
-            return;
-          }
-          
-          // Si c'était un tap rapide sans mouvement, traiter comme interaction
-          if (touchDuration < 300 && !hasMoved) {
-            console.log('Calling handleTouchInteraction from touchend');
+        // Drag : pas de navigation
+        if (hasMoved || d.wasDragged) {
+          d.wasDragged = false;
+          return;
+        }
+
+        // Tap rapide sans mouvement
+        if (touchDuration < 300) {
+          handleTouchInteraction(img, index, e);
+        }
+
+        d.wasDragged = false;
+      });
+
+      // Clic souris pour le mode mobile des dev tools sur desktop
+      if (isDevToolsMobile && !isMobile) {
+        img.addEventListener('click', e => {
+          if (!img.floatingData.isDragging && !img.floatingData.wasDragged) {
             handleTouchInteraction(img, index, e);
           }
-          
-          d.wasDragged = false;
         });
-        
-        // Clic souris pour le développement mobile sur desktop SEULEMENT si vraiment mobile
-          if (isDevToolsMobile && !isMobile) {
-            img.addEventListener('click', e => {
-              if (!img.floatingData.isDragging && !img.floatingData.wasDragged) {
-                handleTouchInteraction(img, index, e);
+      }
+    } else {
+      // Desktop
+      img.addEventListener('mouseenter', () => {
+        img.dataset.paused = 'true';
+        img.style.zIndex = 100;
+        img.floatingData.zImage = 100;
+
+        if (img.floatingData.lowResTimer) {
+          clearTimeout(img.floatingData.lowResTimer);
+          img.floatingData.lowResTimer = null;
+        }
+
+        const title = imageConfig[index].titleDesktop || imageConfig[index].title || `Image ${index + 1}`;
+        showImageTitle(img, title);
+
+        if (!img.floatingData.isHighRes) {
+          if (preloadedImages.has(index)) {
+            img.src = preloadedImages.get(index);
+            img.floatingData.isHighRes = true;
+          } else {
+            preloadHighResImage(index).then(highResSrc => {
+              img.src = highResSrc;
+              img.floatingData.isHighRes = true;
+            }).catch(console.error);
+          }
+        }
+      });
+
+      img.addEventListener('mouseleave', (e) => {
+        // Ne pas quitter si on entre dans le titre
+        if (e.relatedTarget === img.titleElement) return;
+
+        if (!img.floatingData.isDragging) {
+          img.dataset.paused = 'false';
+          const zDefault = 10 + img.floatingData.index * 2;
+          img.style.zIndex = zDefault;
+          img.floatingData.zImage = zDefault;
+          hideImageTitle(img);
+
+          if (img.floatingData.isHighRes) {
+            img.floatingData.lowResTimer = setTimeout(() => {
+              if (!img.matches(':hover')) {
+                img.src = img.floatingData.originalSrc;
+                img.floatingData.isHighRes = false;
               }
+              img.floatingData.lowResTimer = null;
+            }, 100);
+          }
+        }
+      });
+      // Pas de handler de clic : la navigation est déléguée au titre
+    }
+
+    // ---------- Drag & drop unifié ----------
+    img.style.cursor = 'grab';
+
+    let startX = 0, startY = 0;
+    let isDragging = false;
+    let dragStartTime = 0;
+
+    img.addEventListener('mousedown', mouseDown);
+
+    if (isTouch) {
+      img.addEventListener('touchstart', e => {
+        e.preventDefault();
+        const t = e.touches[0];
+        mouseDown({
+          clientX: t.clientX,
+          clientY: t.clientY,
+          preventDefault: () => {}
+        });
+      }, { passive: false });
+    }
+
+    function mouseDown(e) {
+      if (e.preventDefault) e.preventDefault();
+      isDragging = true;
+      dragStartTime = Date.now();
+      const d = img.floatingData;
+      d.isDragging = true;
+      img.dataset.paused = 'true';
+
+      // Mode tactile : focus immédiat + défocus des autres images
+      if (shouldUseTouchMode && d.state === 'normal') {
+        d.dragStarted = true;
+        applyFocusedState(img, index);
+
+        Array.from(document.getElementsByClassName('floating-image')).forEach(otherImg => {
+          if (otherImg !== img && otherImg.floatingData.state === 'focused') {
+            resetImageState(otherImg);
+          }
+        });
+      }
+
+      startX = e.clientX;
+      startY = e.clientY;
+
+      img.style.cursor = 'grabbing';
+      img.style.zIndex = img.floatingData?.zImage || parseInt(img.style.zIndex) || 10;
+
+      document.addEventListener('mousemove', mouseMove);
+      document.addEventListener('mouseup', mouseUp);
+
+      if (isTouch) {
+        const touchMoveHandler = (touchEvent) => {
+          if (touchEvent.touches && touchEvent.touches[0]) {
+            touchEvent.preventDefault();
+            mouseMove({
+              clientX: touchEvent.touches[0].clientX,
+              clientY: touchEvent.touches[0].clientY,
+              preventDefault: () => {}
             });
           }
-        } else {
-        
-          // Interactions classiques pour desktop
-          console.log('Using DESKTOP MODE for image', index);
+        };
 
-          // APRÈS
-img.addEventListener('mouseenter', () => {
-  console.log('Desktop mouseenter triggered');
-  img.dataset.paused = 'true';
-  img.style.zIndex = 100;
-  img.floatingData.zImage = 100;
-
-  if (img.floatingData.lowResTimer) {
-    clearTimeout(img.floatingData.lowResTimer);
-    img.floatingData.lowResTimer = null;
-  }
-
-  const title = imageConfig[index].titleDesktop || imageConfig[index].title || `Image ${index + 1}`;
-  showImageTitle(img, title); // Le titre apparaît au hover image
-
-  if (!img.floatingData.isHighRes) {
-    if (preloadedImages.has(index)) {
-      img.src = preloadedImages.get(index);
-      img.floatingData.isHighRes = true;
-    } else {
-      preloadHighResImage(index).then(highResSrc => {
-        img.src = highResSrc;
-        img.floatingData.isHighRes = true;
-      }).catch(console.error);
-    }
-  }
-});
-
-img.addEventListener('mouseleave', (e) => {
-  console.log('Desktop mouseleave triggered');
-  // Ne pas quitter si on entre dans le titre
-  if (e.relatedTarget === img.titleElement) return;
-
-  if (!img.floatingData.isDragging) {
-    img.dataset.paused = 'false';
-    const zDefault = 10 + img.floatingData.index * 2;
-    img.style.zIndex = zDefault;
-    img.floatingData.zImage = zDefault;
-    hideImageTitle(img);
-
-    if (img.floatingData.isHighRes) {
-      img.floatingData.lowResTimer = setTimeout(() => {
-        if (!img.matches(':hover')) {
-          img.src = img.floatingData.originalSrc;
-          img.floatingData.isHighRes = false;
-        }
-        img.floatingData.lowResTimer = null;
-      }, 100);
-    }
-  }
-});
-
-        // Gestion du clic simple pour navigation vers la page
-        img.addEventListener('click', (e) => {
-  if (img.floatingData.isDragging || img.floatingData.wasDragged) return;
-  // Le clic image ne navigue plus, la navigation est déléguée au titre
-  // Optionnel : on peut laisser vide, ou gérer pause/reprise si souhaité
-});
+        document.addEventListener('touchmove', touchMoveHandler, { passive: false });
+        document.addEventListener('touchend', (touchEvent) => {
+          document.removeEventListener('touchmove', touchMoveHandler);
+          mouseUp(touchEvent);
+        }, { once: true });
       }
+    }
 
-      
+    function mouseMove(e) {
+      if (!isDragging) return;
+      if (e.preventDefault) e.preventDefault();
 
-    // Système de drag & drop unifié
+      const dx = startX - e.clientX;
+      const dy = startY - e.clientY;
+      startX = e.clientX;
+      startY = e.clientY;
+
+      img.style.left = (img.offsetLeft - dx) + 'px';
+      img.style.top = (img.offsetTop - dy) + 'px';
+
+      if (img.titleElement && img.titleElement.style.opacity === '1') {
+        updateTitlePosition(img, img.titleElement);
+      }
+    }
+
+    function mouseUp() {
+      if (!isDragging) return;
+
+      const d = img.floatingData;
+      const wasDragOperation = (Date.now() - dragStartTime) > 150;
+
+      isDragging = false;
+      d.isDragging = false;
+      d.wasDragged = wasDragOperation;
+
+      // Reset du flag wasDragged après un court délai
+      setTimeout(() => { d.wasDragged = false; }, 50);
+
       img.style.cursor = 'grab';
+      img.style.zIndex = img.floatingData?.zImage || parseInt(img.style.zIndex) || 10;
+      img.dataset.mode = 'random';
+      d.hasChangedDirection = true;
+      d.targetAngle = Math.random() * 360;
+      d.transitionProgress = 0;
+      d.angleChangeTimer = 0;
 
-      let newX = 0, newY = 0, startX = 0, startY = 0;
-      let isDragging = false;
-      let dragStartTime = 0;
-
-      // Events communs
-      img.addEventListener('mousedown', mouseDown);
-
-      // Events tactiles seulement si tactile
-      if (isTouch) {
-        img.addEventListener('touchstart', e => {
-          e.preventDefault();
-          const t = e.touches[0];
-          mouseDown({ 
-            clientX: t.clientX, 
-            clientY: t.clientY,
-            preventDefault: () => {} // Ajouter une fonction preventDefault factice
-          });
-        }, { passive: false });
+      if (!shouldUseTouchMode) {
+        // Desktop : reprendre l'animation
+        img.dataset.paused = 'false';
+      } else {
+        // Tactile : l'image reste focused après un vrai drag ;
+        // un tap court est géré par handleTouchInteraction (touchend)
+        d.dragStarted = false;
       }
 
-      function mouseDown(e) {
-        if (e.preventDefault) e.preventDefault();
-        isDragging = true;
-        dragStartTime = Date.now();
-        const d = img.floatingData;
-        d.isDragging = true;
-        img.dataset.paused = 'true';
-        
-        // EN MODE TACTILE : appliquer immédiatement l'état focused ET défocuser les autres
-        if (shouldUseTouchMode && d.state === 'normal') {
-          console.log('Touch drag started - applying focused state immediately');
-          d.dragStarted = true;
-          
-          // Appliquer l'état focused immédiatement (HD + titre + pause)
-          applyFocusedState(img, index);
-          
-          // Défocuser toutes les AUTRES images dès le début du drag
-          const allImages = document.getElementsByClassName('floating-image');
-          Array.from(allImages).forEach(otherImg => {
-            if (otherImg !== img && otherImg.floatingData.state === 'focused') {
-              console.log('Unfocusing other image due to drag start');
-              resetImageState(otherImg);
-            }
-          });
-        }
-        
-        startX = e.clientX;
-        startY = e.clientY;
-        
-        img.style.cursor = 'grabbing';
-        const zImage = img.floatingData?.zImage || parseInt(img.style.zIndex) || 10;
-        img.style.zIndex = zImage;
-        
-        document.addEventListener('mousemove', mouseMove);
-        document.addEventListener('mouseup', mouseUp);
-        
-        if (isTouch) {
-          const touchMoveHandler = (touchEvent) => {
-            if (touchEvent.touches && touchEvent.touches[0]) {
-              touchEvent.preventDefault();
-              mouseMove({ 
-                clientX: touchEvent.touches[0].clientX, 
-                clientY: touchEvent.touches[0].clientY,
-                preventDefault: () => {}
-              });
-            }
-          };
-          
-          document.addEventListener('touchmove', touchMoveHandler, { passive: false });
-          document.addEventListener('touchend', (touchEvent) => {
-            document.removeEventListener('touchmove', touchMoveHandler);
-            mouseUp(touchEvent);
-          });
-        }
-      }
+      document.removeEventListener('mousemove', mouseMove);
+      document.removeEventListener('mouseup', mouseUp);
+    }
 
-      function mouseMove(e) {
-        if (!isDragging) return;
-        if (e.preventDefault) e.preventDefault();
-        
-        newX = startX - e.clientX;
-        newY = startY - e.clientY;
-        
-        startX = e.clientX;
-        startY = e.clientY;
-        
-        img.style.left = (img.offsetLeft - newX) + 'px';
-        img.style.top = (img.offsetTop - newY) + 'px';
-        
-        // Mise à jour position titre pendant drag
-        if (img.titleElement && img.titleElement.style.opacity === '1') {
-          updateTitlePosition(img, img.titleElement);
-        }
-      }
-
-      function mouseUp(e) {
-        if (!isDragging) return;
-        
-        const dragDuration = Date.now() - dragStartTime;
-        const d = img.floatingData;
-        
-        // Considérer comme drag si durée > 150ms
-        const wasDragOperation = dragDuration > 150;
-        
-        isDragging = false;
-        d.isDragging = false;
-        d.wasDragged = wasDragOperation;
-
-        // Reset du flag wasDragged après un court délai
-        setTimeout(() => {
-          d.wasDragged = false;
-        }, 50);
-        
-        img.style.cursor = 'grab';
-        const z = img.floatingData?.zImage || parseInt(img.style.zIndex) || 10;
-        img.style.zIndex = z;
-        img.dataset.mode = 'random';
-        d.hasChangedDirection = true;
-        d.targetAngle = Math.random() * 360;
-        d.transitionProgress = 0;
-        d.angleChangeTimer = 0;
-        
-        // Gestion différente selon le mode
-        if (!shouldUseTouchMode) {
-          // MODE DESKTOP : reprendre l'animation
-          img.dataset.paused = 'false';
-        } else {
-          // MODE TACTILE : gérer selon le type d'opération
-          console.log('Touch mode mouseUp - wasDragOperation:', wasDragOperation, 'dragStarted:', d.dragStarted);
-          
-          if (wasDragOperation && d.dragStarted) {
-            // Vrai drag : l'image reste focused
-            console.log('Real drag completed - staying focused');
-            // L'image est déjà focused par mouseDown, pas de changement
-          } else if (d.dragStarted && !wasDragOperation) {
-            // Tap court qui a déclenché mouseDown : ne pas incrémenter tapCount ici
-            // car ce sera géré par handleTouchInteraction
-            console.log('Short tap detected - letting touchend handle it');
-          }
-          
-          // Reset du flag
-          d.dragStarted = false;
-        }
-        
-        document.removeEventListener('mousemove', mouseMove);
-        document.removeEventListener('mouseup', mouseUp);
-      }
-
-    // console.log('Floating image created', index);
     container.appendChild(img);
     return img;
-    
   }
 
   function isOutOfBounds(x, y) {
@@ -918,6 +876,7 @@ img.addEventListener('mouseleave', (e) => {
 if (imagesToRemove.length > 0) {
   imagesToRemove.forEach(img => {
     const idx = img.floatingData.index;
+    lastRemoved = idx;
     
     cleanupImage(img); // Cette fonction doit être appelée
     

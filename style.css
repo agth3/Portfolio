@@ -233,6 +233,7 @@ body {
     overflow: hidden;
     /* overflow-x: hidden; */
     /* font-family: Arial, Helvetica, sans-serif; */
+    background-color:#f1f2f1;
 }
 
 html {
@@ -441,6 +442,13 @@ html {
   color: var(--highlight-color);
   font-family: 'Switzer-Medium', 'Helvetica Neue', Arial, sans-serif;
 
+}
+
+#menu-mention:hover{
+    font-family: 'Switzer-Light', 'Helvetica Neue', Arial, sans-serif;
+    transform: scale(1);
+    color: var(--highlight-color);
+    cursor:default;
 }
 
 
